@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NECO JSS3 CBT Portal</title>
+    <style>
+        :root {
+            --primary: #1d3557;
+            --secondary: #457b9d;
+            --accent: #e63946;
+            --light: #f1faee;
+            --dark: #1d3557;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #eef2f3; margin: 0; padding: 20px; }
+        #app { background: white; max-width: 1000px; margin: 0 auto; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: flex; flex-direction: column; min-height: 85vh; }
+        
+        .header { background: var(--primary); color: white; padding: 20px; text-align: center; }
+        
+        .info-bar { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 10px 20px; border-bottom: 1px solid #ddd; font-weight: bold; }
+        .toggle-container { display: flex; align-items: center; gap: 8px; background: #e9ecef; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; }
+        #timer { color: var(--accent); font-size: 1.1rem; }
+
+        .main-container { display: flex; flex: 1; min-height: 500px; }
+        
+        /* Sidebar */
+        .sidebar { width: 220px; background: #fafafa; border-right: 1px solid #ddd; padding: 15px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: start; max-height: 600px; overflow-y: auto; }
+        .q-node { width: 40px; height: 40px; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 4px; font-size: 0.9rem; transition: 0.2s; background: white; }
+        .q-node.active { border: 2px solid var(--primary); background: #fff; transform: scale(1.05); font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .q-node.answered { background: var(--secondary); color: white; border-color: var(--secondary); }
+
+        .content { flex: 1; padding: 40px; display: flex; flex-direction: column; }
+
+        .question-text { font-size: 1.4rem; margin-bottom: 30px; color: var(--dark); line-height: 1.5; min-height: 60px; font-weight: 600; }
+        
+        /* OPTION AREA - Improved for "Anywhere" clicking */
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn { 
+            display: block; 
+            width: 100%; 
+            padding: 18px 25px; /* Large padding makes the "area" big */
+            text-align: left;
+            background: white;
+            border: 2px solid #eaedf0;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.15s ease;
+            color: #333;
+            outline: none;
+        }
+        .option-btn:hover { background: #f8f9ff; border-color: var(--secondary); transform: translateX(5px); }
+        .option-btn.selected { background: var(--secondary); color: white; border-color: var(--primary); box-shadow: 0 4px 10px rgba(69, 123, 157, 0.3); }
+
+        .controls { margin-top: auto; display: flex; justify-content: space-between; border-top: 1px solid #eee; padding-top: 25px; }
+        .nav-btn { padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; text-transform: uppercase; transition: 0.3s; }
+        .prev-btn { background: #6c757d; color: white; }
+        .next-btn { background: var(--primary); color: white; }
+        .submit-btn { background: #2a9d8f; color: white; }
+
+        #menu { padding: 50px; text-align: center; }
+        select, .start-btn { width: 100%; max-width: 400px; padding: 14px; margin: 10px 0; border-radius: 8px; border: 1px solid #ccc; font-size: 1.1rem; }
+        .start-btn { background: var(--primary); color: white; cursor: pointer; border: none; margin-top: 20px; font-weight: bold; }
+
+        #creditsBox { background: #111; color: #fff; padding: 25px; border-radius: 12px; margin-top: 30px; display: none; text-align: left; line-height: 1.6; }
+        .gold { color: gold; font-weight: bold; font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div class="header">
+        <h1 style="margin:0">NECO JSS3 CBT Portal</h1>
+    </div>
+
+    <div id="menu">
+        <h2 style="color:var(--primary)">Examination Portal</h2>
+        <div style="margin-bottom: 20px;">
+            <label><strong>Subject:</strong></label><br>
+            <select id="subject">
+                <option value="Mathematics">Mathematics</option>
+                <option value="English">English Language</option>
+                <option value="Basic Science">Basic Science</option>
+                <option value="Social Studies">Social Studies</option>
+                <option value="Civic Education">Civic Education</option>
+            </select>
+        </div>
+        <div>
+            <label><strong>Exam Year:</strong></label><br>
+            <select id="year">
+                <option>2026</option><option>2025</option><option>2024</option>
+            </select>
+        </div>
+
+        <button class="start-btn" onclick="startExam()">Start Examination</button>
+        
+        <p style="cursor:pointer; color:var(--secondary); margin-top:40px;" onclick="toggleCredits()">View Credits ▼</p>
+        <div id="creditsBox">
+            <div style="display:flex; justify-content:space-between">
+                <div><span class="gold">Onuoha Israel</span><br>Developer</div>
+                <div style="text-align:right"><span class="gold">Chukwu Tobechi</span><br>Patron</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:15px">
+                <div><span style="color:silver">Chima Johnson</span><br>Financial Sec.</div>
+                <div style="text-align:right"><span style="color:#cd7f32">Goodluck NNA NNA</span><br>Manager</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="exam-interface" style="display:none">
+        <div class="info-bar">
+            <span id="display-subject">Subject</span>
+            <div class="toggle-container">
+                <input type="checkbox" id="autoNextToggle" checked>
+                <label for="autoNextToggle" style="cursor:pointer">Auto-Next Question</label>
+            </div>
+            <span id="timer">Time Left: 30:00</span>
+        </div>
+        <div class="main-container">
+            <div class="sidebar" id="sidebar"></div>
+            <div class="content">
+                <div id="question-container"></div>
+                <div class="controls">
+                    <button class="nav-btn prev-btn" onclick="prevQ()">Previous</button>
+                    <button class="nav-btn submit-btn" onclick="confirmSubmit()">Submit</button>
+                    <button class="nav-btn next-btn" onclick="nextQ()">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-page" style="display:none; padding: 60px; text-align: center;">
+        <h2 style="color:var(--primary)">Exam Summary</h2>
+        <div id="score-display" style="font-size: 4rem; font-weight: bold; margin: 20px 0; color: var(--accent);"></div>
+        <p id="feedback-text" style="font-size: 1.3rem; margin-bottom:40px;"></p>
+        <button class="start-btn" onclick="location.reload()">Return Home</button>
+    </div>
+</div>
+
+<script>
+    let currentQ = 0;
+    let questions = [];
+    let userAnswers = {}; 
+    let timeLeft = 30 * 60;
+    let timerInterval;
+
+    function generateQuestions(subject, year) {
+        let arr = [];
+        for(let i=1; i<=60; i++) {
+            arr.push({
+                q: `${subject} Past Question #${i} (${year}) - Choose the most appropriate answer.`,
+                o: ["Option A: Sample Choice", "Option B: Sample Choice", "Option C: Sample Choice", "Option D: Sample Choice"],
+                a: Math.floor(Math.random() * 4) 
+            });
+        }
+        return arr;
+    }
+
+    function startExam() {
+        const sub = document.getElementById("subject").value;
+        const year = document.getElementById("year").value;
+        questions = generateQuestions(sub, year);
+        
+        document.getElementById("menu").style.display = "none";
+        document.getElementById("exam-interface").style.display = "block";
+        document.getElementById("display-subject").textContent = `${sub} - ${year}`;
+        
+        buildSidebar();
+        showQuestion();
+        startTimer();
+    }
+
+    function buildSidebar() {
+        const container = document.getElementById("sidebar");
+        container.innerHTML = "";
+        questions.forEach((_, i) => {
+            const div = document.createElement("div");
+            div.className = "q-node";
+            div.id = `node-${i}`;
+            div.textContent = i + 1;
+            div.onclick = () => { currentQ = i; showQuestion(); };
+            container.appendChild(div);
+        });
+    }
+
+    function showQuestion() {
+        const q = questions[currentQ];
+        const container = document.getElementById("question-container");
+        
+        document.querySelectorAll('.q-node').forEach(n => n.classList.remove('active'));
+        const activeNode = document.getElementById(`node-${currentQ}`);
+        if(activeNode) activeNode.classList.add('active');
+
+        container.innerHTML = `
+            <div class="question-text">Question ${currentQ + 1} of ${questions.length}:<br>${q.q}</div>
+            <div class="options-list">
+                ${q.o.map((opt, i) => `
+                    <button class="option-btn ${userAnswers[currentQ] === i ? 'selected' : ''}" 
+                            onclick="selectOption(${i})">
+                        <strong>${String.fromCharCode(65 + i)}.</strong> ${opt}
+                    </button>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    /**
+     * SINGLE CLICK SELECTION
+     * Hits the entire area of the button.
+     */
+    function selectOption(index) {
+        userAnswers[currentQ] = index;
+        
+        // Mark as answered in sidebar
+        document.getElementById(`node-${currentQ}`).classList.add('answered');
+        
+        // Immediate visual feedback on the buttons
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach((btn, i) => {
+            if(i === index) btn.classList.add('selected');
+            else btn.classList.remove('selected');
+        });
+
+        // Auto-Next Logic
+        const isAutoNextOn = document.getElementById("autoNextToggle").checked;
+        if (isAutoNextOn && currentQ < questions.length - 1) {
+            setTimeout(() => {
+                currentQ++;
+                showQuestion();
+            }, 200); // Super fast 200ms transition
+        }
+    }
+
+    function nextQ() { if (currentQ < questions.length - 1) { currentQ++; showQuestion(); } }
+    function prevQ() { if (currentQ > 0) { currentQ--; showQuestion(); } }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById("timer").textContent = `Time Left: ${mins}:${secs.toString().padStart(2, '0')}`;
+            if (timeLeft <= 0) endExam();
+        }, 1000);
+    }
+
+    function confirmSubmit() {
+        const answeredCount = Object.keys(userAnswers).length;
+        if(confirm(`You've answered ${answeredCount}/${questions.length}. Final Submit?`)) endExam();
+    }
+
+    function endExam() {
+        clearInterval(timerInterval);
+        let score = 0;
+        questions.forEach((q, i) => { if (userAnswers[i] === q.a) score++; });
+        
+        document.getElementById("exam-interface").style.display = "none";
+        document.getElementById("result-page").style.display = "block";
+        document.getElementById("score-display").textContent = `${score} / ${questions.length}`;
+        
+        let pct = (score / questions.length) * 100;
+        document.getElementById("feedback-text").textContent = pct >= 50 ? "Congratulations! You passed." : "Don't give up, try again!";
+    }
+
+    function toggleCredits() {
+        const box = document.getElementById("creditsBox");
+        box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+</script>
+</body>
+</html>
